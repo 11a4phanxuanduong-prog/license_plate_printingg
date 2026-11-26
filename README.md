@@ -1,137 +1,115 @@
-# 🚗 Hệ Thống Quản Lý Xe Ra Vào Tự Động Cho Bãi Giữ Xe Nhỏ
+# 🚗 Automatic Parking Management System with Vietnamese License Plate Recognition
 
-Hệ thống ứng dụng kĩ thuật Thị giác máy tính (Computer Vision) và Học sâu (Deep Learning) để tự động hóa quy trình quản lý xe ra vào bãi. Hệ thống kết hợp **YOLOv8n** cho bài toán phát hiện vị trí biển số xe và **PaddleOCR (PP-OCRv4)** cho bài toán nhận dạng chuỗi ký tự.
+**Course project** · HUTECH University, Faculty of Information Technology
+**Student:** Phan Xuân Dương · **Supervisor:** MSc. Nguyễn Quang Phúc
 
-## 📌 1. Quy Trình Hoạt Động (Pipeline)
+📄 [Full report (Vietnamese, PDF)](B%C3%A1o%20c%C3%A1o/B%C3%A1o%20C%C3%A1o.pdf)
 
-Quy trình nhận dạng và quản lý xe ra vào được thực hiện qua các bước chính:
+---
 
+## 📌 Table of Contents
+- [Overview](#-overview)
+- [System Pipeline](#-system-pipeline)
+- [Data & Preprocessing](#-data--preprocessing)
+- [Results](#-results)
+- [Web Application](#-web-application)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+
+---
+
+## 📖 Overview
+An end-to-end system that **automates vehicle check-in and check-out for small parking lots**. A camera image of a vehicle is turned into a license-plate string, which then drives the business logic: logging entries and exits, computing parking time and fees, and reporting revenue.
+
+- **Detection:** Ultralytics **YOLOv8n** finds the plate region.
+- **Recognition:** **PaddleOCR (PP-OCRv4, SVTR_LCNet)**, fine-tuned for Vietnamese plates, reads the characters.
+- **Application:** a **Streamlit** web app backed by **SQLite**.
+
+## 🏗 System Pipeline
 ```mermaid
-flowchart TD
-    A[Ảnh xe đầu vào] --> B[YOLOv8n phát hiện vùng biển số]
-    B --> C[Crop vùng biển số theo Bounding Box]
-    C --> D[Resize + Padding ảnh biển số 48x320]
-    D --> E[PaddleOCR nhận dạng chuỗi ký tự]
-    E --> F[Chuỗi biển số nhận dạng]
-    F --> G[Xử lý lưu trữ & nghiệp vụ SQLite / Streamlit]
+flowchart LR
+    A[Vehicle image] --> B[YOLOv8n plate detection]
+    B --> C[Crop bounding box]
+    C --> D[Resize + padding to 48×320]
+    D --> E[PaddleOCR recognition]
+    E --> F[Plate string]
+    F --> G[Check-in / check-out logic · SQLite · Streamlit]
+```
+<img src="B%C3%A1o%20c%C3%A1o/images/system_pipeline.png" width="800" alt="System pipeline" />
+
+## 🗂 Data & Preprocessing
+| | Detection (YOLO) | Recognition (OCR) |
+|---|---|---|
+| Size | **4,577 images** (4,578 plates) | **12,515 plate crops** |
+| Split | 80 / 10 / 10 (3,632 / 472 / 473) | train / val (1,253) / test (1,252) |
+| Source | Vietnamese vehicle images | Vietnamese License Plate OCR (11,096) + crops from the YOLO set |
+
+**Handling class imbalance in OCR:**
+- Normalized labels (removed dashes and spaces, upper-case).
+- Added samples for rare characters (R, S, U, V, X, Y, Z).
+- Re-balanced the training set with augmentation (rotation, brightness/contrast, light noise).
+- Aspect-ratio-preserving **resize + padding** to a fixed 48×320 input.
+
+## 📊 Results
+
+### YOLOv8n — plate detection (test set: 473 images / 553 plates)
+Trained for 100 epochs on a Colab GPU (batch 16, image size 640).
+
+| Precision | Recall | mAP@50 | mAP@50-95 | Inference |
+|---|---|---|---|---|
+| **0.956** | 0.861 | 0.861 | 0.769 | **~44 ms / image** (real-time) |
+
+<img src="B%C3%A1o%20c%C3%A1o/images/yolo_detect_examples.jpg" width="700" alt="YOLO detection examples" />
+
+### PaddleOCR — character recognition
+Fine-tuned for 50 epochs (batch 64, lr 5e-4, CTC + NRTR loss). Training accuracy went from 0.00 to **0.945**.
+
+| Split | Samples | Accuracy (exact plate) | Normalized edit distance |
+|---|---|---|---|
+| Validation | 1,253 | **0.856** | 0.960 |
+| Test | 1,252 | **0.856** | 0.952 |
+
+<img src="B%C3%A1o%20c%C3%A1o/images/ocr_prediction_examples.png" width="700" alt="OCR predictions" />
+
+**Error analysis:** frequent digits (0, 1, 3, 8) make the most errors in absolute count. Rare letters (N, P, V, X) have the highest *relative* error rate (> 10%), which points to more targeted data for rare characters.
+
+## 🖥 Web Application
+| Feature | Description |
+|---|---|
+| Admin login | Secure login screen |
+| Vehicle check-in | Upload or capture an image; plate is auto-recognized and vehicle type suggested |
+| Vehicle check-out | Matches the plate, computes parking duration and fee |
+| Daily summary | Total vehicles, visits and revenue, with CSV export |
+| Pricing config | First-block hours and unit prices for motorbikes and cars |
+
+<img src="B%C3%A1o%20c%C3%A1o/images/gui_vehicle_in.png" width="700" alt="Check-in screen" />
+<img src="B%C3%A1o%20c%C3%A1o/images/gui_vehicle_out.png" width="700" alt="Check-out screen" />
+
+## 🛠 Tech Stack
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![YOLOv8](https://img.shields.io/badge/YOLOv8-00FFFF?style=for-the-badge&logo=yolo&logoColor=black) ![PaddleOCR](https://img.shields.io/badge/PaddleOCR-0062B0?style=for-the-badge) ![OpenCV](https://img.shields.io/badge/opencv-%23white.svg?style=for-the-badge&logo=opencv&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white) ![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white) ![Google Colab](https://img.shields.io/badge/Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)
+
+## 📁 Repository Structure
+```text
+codes/
+├── train_YOLOv8n_v2.ipynb                      # YOLOv8n training (Colab)
+├── traning_ocr_(cần_bằng_dữ_liệu_).ipynb       # PaddleOCR fine-tuning with re-balanced data
+├── 06_rebalance_train_v3_target_error_chars.py # Targeted augmentation for rare / error-prone characters
+├── split_ocr_dataset_80_10_10_by_chars.py      # Character-stratified train/val/test split
+├── count_chars_train_val_test.py, thong_ke_data_class_yolo.py  # Dataset statistics
+└── demo.py                                     # Streamlit parking-management app
+ket_qua/
+├── model_yolo_dctrain/   # YOLO training curves, confusion matrix, results.csv
+├── model_ocr_dctrain/    # Exported PaddleOCR inference model + Vietnamese plate dictionary
+└── biểu_đồ_tk_ký_tự_sai/ # Per-character OCR error analysis
+Báo cáo/                  # LaTeX report, figures and PDF
 ```
 
-**Quy trình nghiệp vụ ra/vào bãi:**
-(Chi tiết sơ đồ khối xử lý xe vào, xe ra và tính phí thanh toán)
-
-## 🛠️ 2. Công Nghệ Sử Dụng
-
-- **Ngôn ngữ:** Python
-- **Phát hiện biển số (Detection):** Ultralytics YOLOv8n
-- **Nhận dạng ký tự (OCR):** PaddleOCR (PP-OCRv4 Recognition, kiến trúc SVTR_LCNet)
-- **Xử lý ảnh:** OpenCV
-- **Giao diện Web App:** Streamlit
-- **Cơ sở dữ liệu:** SQLite
-
-## 📊 3. Dữ Liệu Thực Nghiệm & Tiền Xử Lý
-
-### 3.1. Dữ liệu huấn luyện YOLO
-
-- **Tổng số mẫu:** 4.577 ảnh (chứa 4.578 đối tượng biển số).
-- **Phân chia dữ liệu:** Train (80% - 3.632 ảnh), Validation (10% - 472 ảnh), Test (10% - 473 ảnh).
-
-### 3.2. Dữ liệu huấn luyện OCR
-
-- **Nguồn dữ liệu:** Kết hợp dữ liệu Vietnamese License Plate OCR (11.096 ảnh) và các mẫu cắt từ dữ liệu YOLO.
-- **Tổng bộ dữ liệu OCR:** 12.515 ảnh.
-- **Xử lý mất cân bằng dữ liệu:**
-  - Chuẩn hóa nhãn (loại bỏ gạch ngang, khoảng trắng, chuyển in hoa).
-  - Bổ sung dữ liệu ký tự hiếm (R, S, U, V, X, Y, Z).
-  - Cân bằng tập Train bằng Data Augmentation (xoay ảnh, chỉnh độ sáng/tương phản, nhiễu nhẹ).
-  - Thống nhất kích thước ảnh đầu vào 48×320 bằng phương pháp Resize + Padding giữ nguyên tỷ lệ gốc.
-
-## 📈 4. Kết Quả Huấn Luyện & Đánh Giá
-
-### 4.1. Mô hình YOLOv8n (Phát hiện biển số)
-
-Mô hình huấn luyện trên Google Colab GPU trong 100 epochs (Batch size 16, Image size 640).
-
-**Kết quả trên tập Test (473 ảnh / 553 biển số):**
-
-| Chỉ số | Giá trị |
-|---|---|
-| Precision | 0.9558 |
-| Recall | 0.8608 |
-| mAP50 | 0.8610 |
-| mAP50-95 | 0.7689 |
-| Tốc độ suy luận (Inference) | ~44.0 ms/ảnh (đáp ứng thời gian thực) |
-
-**Biểu đồ đánh giá huấn luyện YOLOv8n:**
-
-- Đường cong F1, Precision, Recall & PR-Curve:
-- Ma trận nhầm lẫn (Confusion Matrix) trên tập Test:
-
-### 4.2. Mô hình PaddleOCR (Nhận dạng ký tự)
-
-Huấn luyện 50 epochs trên Google Colab GPU (Batch size 64, Learning rate 0.0005, kết hợp CTCLoss & NRTRLoss).
-
-**Kết quả qua các Epoch:**
-
-- Epoch 1: Accuracy = 0.0000, Norm Edit Distance = 0.1878
-- Epoch 50: Accuracy = 0.9453, Norm Edit Distance = 0.9891, CTC Loss = 0.2902
-
-**Đánh giá trên tập kiểm thử:**
-
-| Tập dữ liệu | Số mẫu | Accuracy | Norm Edit Distance |
-|---|---|---|---|
-| Validation | 1.253 | 0.856 | 0.960 |
-| Test | 1.252 | 0.856 | 0.952 |
-
-**Biểu đồ quá trình huấn luyện OCR**
-
-**Thống kê lỗi trên tập Test theo từng ký tự**
-
-> **Nhận xét:** Các chữ số (0, 1, 3, 8) có số lần sai tuyệt đối cao do tần suất xuất hiện lớn. Ngược lại, các chữ cái ít xuất hiện (N, P, V, X) có tỷ lệ sai tương đối cao (>10%).
-
-## 🖥️ 5. Giao Diện Demo Ứng Dụng (Streamlit)
-
-Ứng dụng được thiết kế hoàn chỉnh các chức năng quản lý bãi giữ xe:
-
-| Chức năng | Mô tả |
-|---|---|
-| Đăng nhập quản trị | Giao diện bảo mật đăng nhập |
-| Lưu xe vào bãi | Tải ảnh/chụp camera, tự nhận dạng biển số & gợi ý loại xe |
-| Lưu xe ra bãi | Đối chiếu biển số, tính số giờ gửi & tổng tiền vé |
-| Tổng kết doanh thu | Thống kê tổng xe, lượt gửi, doanh thu & xuất CSV |
-| Cấu hình giá vé | Thiết lập block giờ đầu và đơn giá cho xe máy/ô tô |
-
-## 🚀 6. Hướng Dẫn Cài Đặt & Khởi Chạy
-
-### Yêu cầu hệ thống
-
-- Python >= 3.9
-- GPU (khuyến khích nếu dùng huấn luyện) hoặc CPU (cho giao diện suy luận Streamlit)
-
-### Cài đặt
-
-1. Clone repository:
-
-   ```bash
-   git clone https://github.com/your-username/parking-management-system.git
-   cd parking-management-system
-   ```
-
-2. Cài đặt thư viện phụ thuộc:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. Chạy ứng dụng Web Streamlit:
-
-   ```bash
-   streamlit run app.py
-   ```
-
-4. Truy cập đường dẫn localhost hiển thị trên Terminal (mặc định: http://localhost:8501).
-
-## 📝 Thông Tin Tác Giả
-
-- **Sinh viên thực hiện:** Phan Xuân Dương (MSSV: 2386400966 - Lớp: 23DKHA1)
-- **Giảng viên hướng dẫn:** ThS. Nguyễn Quang Phúc
-- **Trường:** Đại học Công nghệ TP.HCM (HUTECH) - Khoa Công Nghệ Thông Tin
+## 🚀 Getting Started
+Requirements: Python ≥ 3.9. A GPU is recommended for training; a CPU is enough to run the Streamlit inference app.
+```bash
+git clone https://github.com/11a4phanxuanduong-prog/license_plate_printingg.git
+cd license_plate_printingg
+pip install ultralytics paddleocr paddlepaddle opencv-python streamlit pandas
+# Set BASE_DIR / model paths at the top of codes/demo.py, then:
+streamlit run codes/demo.py      # open http://localhost:8501
+```

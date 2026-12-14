@@ -59,7 +59,7 @@ Built in Power BI Desktop from the training log (`ket_qua/model_yolo_dctrain/res
 - **Detector:** on the held-out test set, precision 0.956, recall 0.861 and mAP@50-95 0.769. Validation mAP@50 stays between 0.978 and 0.994 for all 100 epochs, so the validation split is easier than the test split.
 - **Box loss:** training loss falls from 0.69 to 0.375 over 100 epochs; validation loss reaches its lowest value (0.425) at epoch 92 and ends at 0.427, so the last epochs add little.
 - **OCR:** 85.6% of test plates are read exactly; 1 − normalized edit distance is 0.952.
-- **Character imbalance drives the error analysis:** across train, validation and test a digit appears 7,404 times on average, a letter only 538. P has the highest test error rate (9.4%), but that is 3 errors in 32 occurrences.
+- **Character imbalance drives the error analysis:** across train, validation and test a digit appears 7,404 times on average, a letter only 538. The report's table of the most frequent test errors is led by digits (3: 39, 8: 38, 0: 35); by rate, rare letters are worst (N 18.18%, X 12.29%, M 11.00%).
 
 <details>
 <summary><b>Open the dashboard in Power BI Desktop</b></summary>
@@ -92,7 +92,7 @@ Fine-tuned for 50 epochs (batch 64, lr 5e-4, CTC + NRTR loss). Training accuracy
 
 <img src="B%C3%A1o%20c%C3%A1o/images/ocr_prediction_examples.png" width="700" alt="OCR predictions" />
 
-**Error analysis:** frequent digits (0, 1, 3, 8) make the most errors in absolute count. Rare letters (N, P, V, X) have the highest *relative* error rate (> 10%), which points to more targeted data for rare characters.
+**Error analysis:** frequent digits make the most errors in absolute count (3: 39, 8: 38, 0: 35, 5: 31 on the test set). Rare letters have the highest *relative* error rate (N 18.18%, X 12.29%, M 11.00% in the report), which points to more targeted data for rare characters.
 
 ## 🖥 Web Application
 | Feature | Description |
@@ -120,7 +120,7 @@ codes/
 └── demo.py                                     # Streamlit parking-management app
 ket_qua/
 ├── model_yolo_dctrain/   # YOLO training curves, confusion matrix, results.csv
-├── model_ocr_dctrain/    # Exported PaddleOCR inference model + Vietnamese plate dictionary
+├── model_ocr_dctrain/    # PaddleOCR inference graph + Vietnamese plate dictionary (weights not included)
 └── biểu_đồ_tk_ký_tự_sai/ # Per-character OCR error analysis
 Báo cáo/                  # LaTeX report, figures and PDF
 ```
@@ -134,3 +134,4 @@ pip install ultralytics paddleocr paddlepaddle opencv-python streamlit pandas
 # Set BASE_DIR / model paths at the top of codes/demo.py, then:
 streamlit run codes/demo.py      # open http://localhost:8501
 ```
+> Trained weights (YOLO `best.pt` / `last.pt`, PaddleOCR `inference.pdiparams`) are not stored in the repo. Train them with the two notebooks in `codes/`, then point the model paths in `codes/demo.py` to the outputs.

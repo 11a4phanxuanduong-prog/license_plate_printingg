@@ -42,11 +42,11 @@
                       "Entity": "ocr_char_errors"
                     }
                   },
-                  "Property": "Error rate"
+                  "Property": "Error count"
                 }
               },
-              "queryRef": "ocr_char_errors.Error rate",
-              "nativeQueryRef": "Error rate"
+              "queryRef": "ocr_char_errors.Error count",
+              "nativeQueryRef": "Error count"
             }
           ]
         }
@@ -61,7 +61,7 @@
                     "Entity": "ocr_char_errors"
                   }
                 },
-                "Property": "Error rate"
+                "Property": "Error count"
               }
             },
             "direction": "Descending"
@@ -149,7 +149,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'OCR test errors per character'"
+                  "Value": "'OCR test errors: characters with the most errors (report table)'"
                 }
               }
             }
@@ -169,7 +169,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Errors ÷ occurrences in the test set, for the characters in the report''s error table'"
+                  "Value": "'Misread count in the test set; by rate, rare letters are worst (N 18.18%, X 12.29%, M 11.00%)'"
                 }
               }
             }

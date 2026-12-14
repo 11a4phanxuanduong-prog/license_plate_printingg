@@ -206,7 +206,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Validation loss bottoms out at 0.425 (epoch 92) and stays there to epoch 100'"
+                  "Value": "'Validation loss bottoms out at 0.425 (epoch 92) and ends at 0.427 (epoch 100)'"
                 }
               }
             }

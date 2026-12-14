@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\asus\github_portfolio\license_plate_printingg\powerbi\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ecb38e6f-93e4-6cc2-7033-2a3f5074a3c4
+
+	annotation PBI_ResultType = Text
+

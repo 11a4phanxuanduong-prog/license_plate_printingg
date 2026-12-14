@@ -1,0 +1,4 @@
+stage,split,samples,precision,recall,map50,map50_95,plate_accuracy,norm_edit_distance
+YOLOv8n detection,Test,473,0.9558,0.8608,0.861,0.7689,,
+PaddleOCR recognition,Validation,1253,,,,,0.856,0.96
+PaddleOCR recognition,Test,1252,,,,,0.856,0.952

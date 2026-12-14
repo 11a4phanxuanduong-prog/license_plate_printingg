@@ -1,0 +1,103 @@
+table yolo_training
+	lineageTag: 740830ac-21c5-86dc-a79a-a1f45ebad51e
+
+	measure 'Val mAP50' = AVERAGE(yolo_training[map50])
+		formatString: 0.000
+		lineageTag: 3d606c31-f36c-8999-15fd-c8136b6d54cf
+
+	measure 'Val mAP50-95' = AVERAGE(yolo_training[map50_95])
+		formatString: 0.000
+		lineageTag: 92e3f390-e430-7e62-8819-b332d8bf4eb3
+
+	measure 'Train box loss' = AVERAGE(yolo_training[train_box_loss])
+		formatString: 0.000
+		lineageTag: 9114a5a1-375c-f738-3665-d25d4b4f0b11
+
+	measure 'Val box loss' = AVERAGE(yolo_training[val_box_loss])
+		formatString: 0.000
+		lineageTag: c18b320f-3098-bb71-1b7a-9a099891fe76
+
+	column epoch
+		dataType: int64
+		formatString: 0
+		lineageTag: c2cdf736-6911-99be-1eb9-8d5fc092dc6b
+		summarizeBy: sum
+		sourceColumn: epoch
+
+		annotation SummarizationSetBy = Automatic
+
+	column precision
+		dataType: double
+		lineageTag: 6268c850-bab2-6dbe-ec19-3cf9641ea45e
+		summarizeBy: sum
+		sourceColumn: precision
+
+		annotation SummarizationSetBy = Automatic
+
+	column recall
+		dataType: double
+		lineageTag: 43848f65-0600-81e2-ab63-71209b7a123a
+		summarizeBy: sum
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = Automatic
+
+	column map50
+		dataType: double
+		lineageTag: aabb9641-6e5e-d323-5553-84932dd5585c
+		summarizeBy: sum
+		sourceColumn: map50
+
+		annotation SummarizationSetBy = Automatic
+
+	column map50_95
+		dataType: double
+		lineageTag: f088c00a-57ab-d563-faf8-252374a6c54b
+		summarizeBy: sum
+		sourceColumn: map50_95
+
+		annotation SummarizationSetBy = Automatic
+
+	column train_box_loss
+		dataType: double
+		lineageTag: 6159f1f8-54b1-62b4-653f-c57a934d3e89
+		summarizeBy: sum
+		sourceColumn: train_box_loss
+
+		annotation SummarizationSetBy = Automatic
+
+	column val_box_loss
+		dataType: double
+		lineageTag: a512e918-a905-609d-db20-e0ba58b17089
+		summarizeBy: sum
+		sourceColumn: val_box_loss
+
+		annotation SummarizationSetBy = Automatic
+
+	column train_cls_loss
+		dataType: double
+		lineageTag: e54feb69-4bf9-bbe7-427d-46fc3da5bf0c
+		summarizeBy: sum
+		sourceColumn: train_cls_loss
+
+		annotation SummarizationSetBy = Automatic
+
+	column val_cls_loss
+		dataType: double
+		lineageTag: c079c62b-cf4e-8987-a8a3-3b827ef729b5
+		summarizeBy: sum
+		sourceColumn: val_cls_loss
+
+		annotation SummarizationSetBy = Automatic
+
+	partition yolo_training = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "yolo_training.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"epoch", Int64.Type}, {"precision", type number}, {"recall", type number}, {"map50", type number}, {"map50_95", type number}, {"train_box_loss", type number}, {"val_box_loss", type number}, {"train_cls_loss", type number}, {"val_cls_loss", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

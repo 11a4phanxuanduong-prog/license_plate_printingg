@@ -1,0 +1,56 @@
+table ocr_char_errors
+	lineageTag: 50279db8-415c-fa02-4cfe-bd2069c0334e
+
+	measure 'Error rate' = DIVIDE(SUM(ocr_char_errors[errors]), SUM(ocr_char_errors[occurrences]))
+		formatString: 0.0%
+		lineageTag: a8a3a73b-8a33-90b0-92fd-ade857acc9c7
+
+	measure 'Error count' = SUM(ocr_char_errors[errors])
+		formatString: #,0
+		lineageTag: 6e030113-4b24-d3cd-057d-b0c23c5fc156
+
+	column character
+		dataType: string
+		lineageTag: 01719cb8-7d6e-803e-ea94-aa725ae2d748
+		summarizeBy: none
+		sourceColumn: character
+
+		annotation SummarizationSetBy = Automatic
+
+	column occurrences
+		dataType: int64
+		formatString: 0
+		lineageTag: 289c0ae7-9f1e-014f-93a4-70de14d5fb71
+		summarizeBy: sum
+		sourceColumn: occurrences
+
+		annotation SummarizationSetBy = Automatic
+
+	column errors
+		dataType: int64
+		formatString: 0
+		lineageTag: 8db1259c-ee5d-7661-bb2c-433c633c99b4
+		summarizeBy: sum
+		sourceColumn: errors
+
+		annotation SummarizationSetBy = Automatic
+
+	column error_rate
+		dataType: double
+		lineageTag: a012a93c-45aa-b085-a551-e358bd712ee9
+		summarizeBy: sum
+		sourceColumn: error_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ocr_char_errors = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "ocr_char_errors.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"character", type text}, {"occurrences", Int64.Type}, {"errors", Int64.Type}, {"error_rate", type number}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

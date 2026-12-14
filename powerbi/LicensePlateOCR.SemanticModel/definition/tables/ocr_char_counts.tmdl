@@ -1,0 +1,88 @@
+table ocr_char_counts
+	lineageTag: e6ecc760-f96c-77b5-f3d9-5d8c42500c5e
+
+	column freq_rank = RANKX(ALL(ocr_char_counts[total]), ocr_char_counts[total], , DESC, Dense)
+		dataType: int64
+		lineageTag: 12c55d09-8569-4ff5-db81-58c2a4d6a152
+		summarizeBy: none
+
+	measure 'Train split' = SUM(ocr_char_counts[train])
+		formatString: #,0
+		lineageTag: 36e2c9f9-e50f-c0e0-e6b1-0e04041892b4
+
+	measure Validation = SUM(ocr_char_counts[val])
+		formatString: #,0
+		lineageTag: e5d9d84d-014b-cbe2-eeb8-8a1938ac43e9
+
+	measure 'Test split' = SUM(ocr_char_counts[test])
+		formatString: #,0
+		lineageTag: 35a5c962-5702-9901-a4b0-0eb67cfe91d9
+
+	measure 'Character total' = SUM(ocr_char_counts[total])
+		formatString: #,0
+		lineageTag: e67fc994-627f-1229-2ca8-b9e475c0660a
+
+	column character
+		dataType: string
+		lineageTag: 25590677-775d-6bc4-118c-f97f14eb0663
+		summarizeBy: none
+		sourceColumn: character
+		sortByColumn: freq_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column train
+		dataType: int64
+		formatString: 0
+		lineageTag: 783952aa-270c-4e0c-136b-1e8fcd12e6c8
+		summarizeBy: sum
+		sourceColumn: train
+
+		annotation SummarizationSetBy = Automatic
+
+	column val
+		dataType: int64
+		formatString: 0
+		lineageTag: 38b05734-cf6c-fdc3-d643-4fa28317645d
+		summarizeBy: sum
+		sourceColumn: val
+
+		annotation SummarizationSetBy = Automatic
+
+	column test
+		dataType: int64
+		formatString: 0
+		lineageTag: d1534e6b-86b1-d9f8-a5a6-0f622955e6cb
+		summarizeBy: sum
+		sourceColumn: test
+
+		annotation SummarizationSetBy = Automatic
+
+	column total
+		dataType: int64
+		formatString: 0
+		lineageTag: 63a23c7c-b763-4daf-1251-e3cc7f1412ad
+		summarizeBy: sum
+		sourceColumn: total
+
+		annotation SummarizationSetBy = Automatic
+
+	column char_type
+		dataType: string
+		lineageTag: cfc65f6b-b126-99ce-d570-1326f72344be
+		summarizeBy: none
+		sourceColumn: char_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ocr_char_counts = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "ocr_char_counts.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"character", type text}, {"train", Int64.Type}, {"val", Int64.Type}, {"test", Int64.Type}, {"total", Int64.Type}, {"char_type", type text}}, "en-US")
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table

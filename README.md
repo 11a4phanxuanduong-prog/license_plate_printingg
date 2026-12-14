@@ -11,6 +11,7 @@
 - [Overview](#-overview)
 - [System Pipeline](#-system-pipeline)
 - [Data & Preprocessing](#-data--preprocessing)
+- [Power BI Dashboard](#-power-bi-dashboard)
 - [Results](#-results)
 - [Web Application](#-web-application)
 - [Tech Stack](#-tech-stack)
@@ -50,6 +51,26 @@ flowchart LR
 - Re-balanced the training set with augmentation (rotation, brightness/contrast, light noise).
 - Aspect-ratio-preserving **resize + padding** to a fixed 48×320 input.
 
+## 📈 Power BI Dashboard
+<img src="powerbi/dashboard.png" width="900" alt="Power BI dashboard: YOLOv8n validation mAP and box loss by epoch, OCR character frequency and per-character test errors" />
+
+Built in Power BI Desktop from the training log (`ket_qua/model_yolo_dctrain/results.csv`), the test metrics in the report and the OCR character statistics, extracted to [`powerbi/data/`](powerbi/data/).
+
+- **Detector:** on the held-out test set, precision 0.956, recall 0.861 and mAP@50-95 0.769. Validation mAP@50 stays between 0.978 and 0.994 for all 100 epochs, so the validation split is easier than the test split.
+- **Box loss:** training loss falls from 0.69 to 0.375 over 100 epochs; validation loss reaches its lowest value (0.425) at epoch 92 and ends at 0.427, so the last epochs add little.
+- **OCR:** 85.6% of test plates are read exactly; 1 − normalized edit distance is 0.952.
+- **Character imbalance drives the error analysis:** across train, validation and test a digit appears 7,404 times on average, a letter only 538. P has the highest test error rate (9.4%), but that is 3 errors in 32 occurrences.
+
+<details>
+<summary><b>Open the dashboard in Power BI Desktop</b></summary>
+
+The dashboard is a **Power BI Project** ([`powerbi/LicensePlateOCR.pbip`](powerbi/)): the semantic model (TMDL) and the report (PBIR) are plain-text files, so every change shows up as a normal Git diff. It reads only the small CSV extracts in [`powerbi/data/`](powerbi/data/).
+
+1. Install Power BI Desktop and turn on the Power BI Project (PBIP), TMDL and PBIR options under *File → Options and settings → Options → Preview features* (newer versions may already have them on).
+2. Open `powerbi/LicensePlateOCR.pbip`.
+3. *Home → Transform data → Edit parameters* → set **DataFolder** to the full path of this repo's `powerbi\data\` folder (keep the trailing `\`), then click **Refresh**.
+</details>
+
 ## 📊 Results
 
 ### YOLOv8n — plate detection (test set: 473 images / 553 plates)
@@ -86,7 +107,7 @@ Fine-tuned for 50 epochs (batch 64, lr 5e-4, CTC + NRTR loss). Training accuracy
 <img src="B%C3%A1o%20c%C3%A1o/images/gui_vehicle_out.png" width="700" alt="Check-out screen" />
 
 ## 🛠 Tech Stack
-![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![YOLOv8](https://img.shields.io/badge/YOLOv8-00FFFF?style=for-the-badge&logo=yolo&logoColor=black) ![PaddleOCR](https://img.shields.io/badge/PaddleOCR-0062B0?style=for-the-badge) ![OpenCV](https://img.shields.io/badge/opencv-%23white.svg?style=for-the-badge&logo=opencv&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white) ![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white) ![Google Colab](https://img.shields.io/badge/Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)
+![Python](https://img.shields.io/badge/python-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54) ![YOLOv8](https://img.shields.io/badge/YOLOv8-00FFFF?style=for-the-badge&logo=yolo&logoColor=black) ![PaddleOCR](https://img.shields.io/badge/PaddleOCR-0062B0?style=for-the-badge) ![OpenCV](https://img.shields.io/badge/opencv-%23white.svg?style=for-the-badge&logo=opencv&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=Streamlit&logoColor=white) ![SQLite](https://img.shields.io/badge/sqlite-%2307405e.svg?style=for-the-badge&logo=sqlite&logoColor=white) ![Google Colab](https://img.shields.io/badge/Colab-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white) ![Power BI](https://img.shields.io/badge/power_bi-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
 
 ## 📁 Repository Structure
 ```text

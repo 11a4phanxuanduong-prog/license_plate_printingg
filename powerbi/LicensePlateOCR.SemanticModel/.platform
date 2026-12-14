@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "LicensePlateOCR"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2a254a33-b0f6-beb1-1be2-48e3db74a568"
+  }
+}
